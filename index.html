@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>🎄 Christmas Quest</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: radial-gradient(ellipse at top, #1a1a3e 0%, #0d0d1f 50%, #050510 100%);
+    color: #eee;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    min-height: 100dvh;
+    position: relative;
+  }
+
+  /* ===== Background scene ===== */
+  #scene {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .star {
+    position: absolute;
+    background: #fff;
+    border-radius: 50%;
+    animation: twinkle 3s infinite ease-in-out;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.2; }
+    50% { opacity: 1; }
+  }
+  .moon {
+    position: absolute;
+    top: 8%;
+    right: 12%;
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fff8e1, #ffd166);
+    box-shadow: 0 0 40px rgba(255,209,102,0.5), 0 0 80px rgba(255,209,102,0.25);
+    animation: moonGlow 5s infinite ease-in-out;
+  }
+  @keyframes moonGlow {
+    0%, 100% { box-shadow: 0 0 40px rgba(255,209,102,0.5), 0 0 80px rgba(255,209,102,0.25); }
+    50% { box-shadow: 0 0 55px rgba(255,209,102,0.7), 0 0 110px rgba(255,209,102,0.35); }
+  }
+  .hill {
+    position: absolute;
+    bottom: 0;
+    border-radius: 50% 50% 0 0;
+    background: linear-gradient(to top, #0a0a1a, #12122a);
+  }
+  .tree-bg {
+    position: absolute;
+    bottom: 0;
+    width: 0; height: 0;
+    border-left: solid transparent;
+    border-right: solid transparent;
+    border-bottom: solid #0e2a1a;
+    filter: drop-shadow(0 0 6px rgba(92,255,157,0.15));
+  }
+  .house {
+    position: absolute;
+    bottom: 0;
+    background: #1a1030;
+    border-radius: 4px 4px 0 0;
+  }
+  .house::before {
+    content: '';
+    position: absolute;
+    top: -14px; left: -6px; right: -6px;
+    height: 16px;
+    background: #2a1a4a;
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  }
+  .house::after {
+    content: '';
+    position: absolute;
+    bottom: 6px; left: 50%;
+    transform: translateX(-50%);
+    width: 8px; height: 10px;
+    background: #ffd166;
+    border-radius: 2px;
+    box-shadow: 0 0 8px #ffd166;
+    animation: windowFlicker 4s infinite;
+  }
+  @keyframes windowFlicker {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+  .smoke {
+    position: absolute;
+    width: 12px; height: 12px;
+    background: rgba(200,200,220,0.25);
+    border-radius: 50%;
+    animation: smokeUp 4s infinite ease-out;
+  }
+  @keyframes smokeUp {
+    to { transform: translateY(-60px) scale(2.5); opacity: 0; }
+  }
+
+  /* Snow */
+  #snow { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
+  .flake {
+    position: absolute;
+    top: -10px;
+    color: #fff;
+    opacity: 0.8;
+    animation: fall linear infinite;
+    user-select: none;
+  }
+  @keyframes fall {
+    to { transform: translateY(110vh) rotate(360deg); }
+  }
+
+  /* Garland */
+  .garland {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 40px;
+    display: flex;
+    justify-content: space-around;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .bulb {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    margin-top: 8px;
+    animation: blink 1.5s infinite alternate;
+    box-shadow: 0 0 10px currentColor;
+  }
+  .bulb:nth-child(odd) { animation-delay: 0.5s; }
+  .bulb:nth-child(3n) { animation-delay: 1s; }
+  @keyframes blink {
+    from { opacity: 0.3; transform: scale(0.8); }
+    to { opacity: 1; transform: scale(1.1); }
+  }
+
+  /* Card */
+  .card {
+    position: relative;
+    z-index: 3;
+    width: min(94vw, 520px);
+    max-height: 92vh;
+    max-height: 92dvh;
+    overflow-y: auto;
+    background: rgba(20, 20, 45, 0.72);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 24px;
+    padding: 28px 22px;
+    text-align: center;
+    box-shadow: 0 20px 70px rgba(0,0,0,0.6), 0 0 40px rgba(124,92,255,0.15);
+    animation: cardIn 0.8s ease;
+  }
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(30px) scale(0.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  h1 {
+    font-size: clamp(18px, 5vw, 24px);
+    margin: 0 0 8px;
+    background: linear-gradient(90deg, #ffd166, #ff6b9d, #7c5cff, #5cff9d);
+    background-size: 300% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: shimmer 4s linear infinite;
+  }
+  @keyframes shimmer { to { background-position: 300% 0; } }
+
+  .subtitle {
+    font-size: 14px;
+    color: #9a9ab0;
+    margin-bottom: 20px;
+    line-height: 1.5;
+  }
+
+  /* Ornament puzzle */
+  .tree {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 10px 0 18px;
+  }
+  .ornament {
+    aspect-ratio: 1;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(18px, 6vw, 26px);
+    font-weight: bold;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.15s, box-shadow 0.2s, opacity 0.2s;
+    border: 2px solid rgba(255,255,255,0.25);
+    background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.35), rgba(0,0,0,0.2));
+    color: #fff;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.5);
+  }
+  .ornament:active { transform: scale(0.92); }
+  .ornament.picked {
+    opacity: 0.25;
+    transform: scale(0.8);
+    pointer-events: none;
+  }
+
+  /* Sequence slots */
+  .sequence {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .slot {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    border: 2px dashed rgba(255,255,255,0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 18px;
+    color: #fff;
+    transition: 0.2s;
+    cursor: default;
+  }
+  .slot.filled {
+    border-style: solid;
+    border-color: rgba(255,255,255,0.5);
+    color: #fff;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.6);
+    animation: pop 0.3s ease;
+    cursor: pointer;
+    box-shadow: 0 0 12px rgba(255,255,255,0.2);
+  }
+  .slot.filled:hover, .slot.filled:active {
+    transform: scale(1.1);
+    box-shadow: 0 0 18px rgba(255,255,255,0.45);
+  }
+  @keyframes pop {
+    0% { transform: scale(0.6); }
+    70% { transform: scale(1.15); }
+    100% { transform: scale(1); }
+  }
+
+  .clue {
+    font-size: 13px;
+    color: #b0b0c8;
+    line-height: 1.7;
+    background: rgba(0,0,0,0.25);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 16px;
+    text-align: left;
+  }
+  .clue b { color: #ffd166; }
+
+  button {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+    background: linear-gradient(90deg, #7c5cff, #ff6b9d);
+    color: #fff;
+    box-shadow: 0 8px 24px rgba(124,92,255,0.35);
+  }
+  button:active { transform: scale(0.97); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  #result {
+    margin-top: 16px;
+    font-size: 17px;
+    min-height: 24px;
+    line-height: 1.5;
+  }
+  .success { color: #5cff9d; font-weight: bold; animation: pop 0.4s ease; }
+  .error { color: #ff6b6b; }
+
+  .reset {
+    background: transparent;
+    color: #9a9ab0;
+    box-shadow: none;
+    font-size: 13px;
+    font-weight: 400;
+    margin-top: 10px;
+    padding: 8px;
+  }
+  .reset:active { transform: none; }
+
+  /* Confetti */
+  .confetti {
+    position: fixed;
+    width: 10px; height: 10px;
+    z-index: 10;
+    pointer-events: none;
+    animation: confettiFall 2.5s ease-in forwards;
+  }
+  @keyframes confettiFall {
+    to { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div id="scene"></div>
+<div id="snow"></div>
+<div class="garland" id="garland"></div>
+
+<div class="card">
+  <h1>🎄 Guess my name</h1>
+  <p class="subtitle">To find out the first letter of my name tap the ornaments in the correct order using the clues. Tap a filled box below to remove that ornament and try again.</p>
+
+  <div class="tree" id="tree"></div>
+
+  <div class="sequence" id="sequence"></div>
+
+  <div class="clue">
+    <b>Clues:</b><br>
+    1. 🟡 The yellow ornament is <b>neither</b> first <b>nor</b> last.<br>
+    2. 🟣 The purple one sits exactly between the yellow and the green.<br>
+    3. 🔵 The blue one comes right after the yellow.<br>
+    4. 🟢 The green one is first.<br>
+    5. 🔴 The pink one is last.<br>
+    6. 🟠 The orange one is the one that remains.
+  </div>
+
+  <button id="checkBtn" onclick="check()" disabled>Check</button>
+  <button class="reset" onclick="reset()">↺ Start over</button>
+
+  <div id="result"></div>
+</div>
+
+<script>
+  // ====== SETTINGS ======
+  const SECRET_LETTER = "A";
+  // ======================
+
+  // Each ornament has its own fixed color — no nth-child tricks
+  const ornaments = [
+    { id: 'y', color: '#ffd166', name: 'Yellow',  label: '★' },
+    { id: 'p', color: '#7c5cff', name: 'Purple',  label: '◆' },
+    { id: 'g', color: '#5cff9d', name: 'Green',   label: '●' },
+    { id: 'b', color: '#5cc8ff', name: 'Blue',    label: '▲' },
+    { id: 'r', color: '#ff6b9d', name: 'Pink',    label: '❤' },
+    { id: 'o', color: '#ff9f5c', name: 'Orange',  label: '✦' }
+  ];
+
+  // Unique solution: Green → Purple → Yellow → Blue → Orange → Pink
+  const SOLUTION = ['g', 'p', 'y', 'b', 'o', 'r'];
+  // ======================
+
+  let picked = [];  // ordered list of ornament ids
+  const treeEl = document.getElementById('tree');
+  const seqEl = document.getElementById('sequence');
+  const checkBtn = document.getElementById('checkBtn');
+  const resultEl = document.getElementById('result');
+
+  const byId = id => ornaments.find(o => o.id === id);
+
+  function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function renderTree() {
+    treeEl.innerHTML = '';
+    shuffle(ornaments).forEach(o => {
+      const div = document.createElement('div');
+      div.className = 'ornament';
+      div.dataset.id = o.id;
+      div.textContent = o.label;
+      div.title = o.name;
+      // Color is set inline, so it always matches the ornament's identity
+      div.style.backgroundColor = o.color;
+      div.onclick = () => pick(o, div);
+      treeEl.appendChild(div);
+    });
+  }
+
+  function renderSequence() {
+    seqEl.innerHTML = '';
+    for (let i = 0; i < SOLUTION.length; i++) {
+      const slot = document.createElement('div');
+      const id = picked[i];
+      if (id) {
+        const o = byId(id);
+        slot.className = 'slot filled';
+        slot.textContent = o.label;
+        slot.style.backgroundColor = o.color;
+        slot.style.borderColor = o.color;
+        // Tap a filled slot → remove THAT ornament
+        slot.onclick = () => removeAt(i);
+        slot.title = 'Remove ' + o.name;
+      } else {
+        slot.className = 'slot';
+      }
+      seqEl.appendChild(slot);
+    }
+    checkBtn.disabled = picked.length !== SOLUTION.length;
+  }
+
+  function pick(o, el) {
+    if (picked.includes(o.id)) return;
+    picked.push(o.id);
+    el.classList.add('picked');
+    // Clear previous result message when the user keeps changing the answer
+    resultEl.textContent = '';
+    resultEl.className = '';
+    renderSequence();
+  }
+
+  function removeAt(index) {
+    const id = picked[index];
+    if (!id) return;
+    picked.splice(index, 1);
+    // Un-dim the ornament on the tree
+    const el = treeEl.querySelector('.ornament[data-id="' + id + '"]');
+    if (el) el.classList.remove('picked');
+    resultEl.textContent = '';
+    resultEl.className = '';
+    renderSequence();
+  }
+
+  function check() {
+    const ok = picked.length === SOLUTION.length && picked.every((id, i) => id === SOLUTION[i]);
+    if (ok) {
+      resultEl.className = 'success';
+      resultEl.innerHTML = '🎉 Correct! The first letter of my name is <span style="font-size:1.6em">' + SECRET_LETTER + '</span> 🎁';
+      confetti();
+    } else {
+      resultEl.className = 'error';
+      resultEl.textContent = '❌ Not quite yet. Re-check the clues and try again.';
+    }
+  }
+
+  function reset() {
+    picked = [];
+    resultEl.textContent = '';
+    resultEl.className = '';
+    document.querySelectorAll('.ornament').forEach(el => el.classList.remove('picked'));
+    renderSequence();
+  }
+
+  // ====== Background scene ======
+  function makeScene() {
+    const scene = document.getElementById('scene');
+
+    // Stars
+    const starCount = window.innerWidth < 500 ? 50 : 110;
+    for (let i = 0; i < starCount; i++) {
+      const s = document.createElement('div');
+      s.className = 'star';
+      const size = Math.random() * 2.5 + 1;
+      s.style.width = size + 'px';
+      s.style.height = size + 'px';
+      s.style.left = Math.random() * 100 + '%';
+      s.style.top = Math.random() * 70 + '%';
+      s.style.animationDelay = (Math.random() * 3) + 's';
+      scene.appendChild(s);
+    }
+
+    // Moon
+    const moon = document.createElement('div');
+    moon.className = 'moon';
+    scene.appendChild(moon);
+
+    // Hills
+    const hill1 = document.createElement('div');
+    hill1.className = 'hill';
+    hill1.style.width = '140%';
+    hill1.style.height = '22%';
+    hill1.style.left = '-20%';
+    hill1.style.background = 'linear-gradient(to top, #0a0a1a, #14142e)';
+    scene.appendChild(hill1);
+
+    const hill2 = document.createElement('div');
+    hill2.className = 'hill';
+    hill2.style.width = '120%';
+    hill2.style.height = '16%';
+    hill2.style.left = '30%';
+    hill2.style.background = 'linear-gradient(to top, #0c0c20, #101028)';
+    scene.appendChild(hill2);
+
+    // Trees (varied sizes)
+    const treeCount = window.innerWidth < 500 ? 10 : 18;
+    for (let i = 0; i < treeCount; i++) {
+      const t = document.createElement('div');
+      t.className = 'tree-bg';
+      const w = Math.random() * 50 + 30;
+      t.style.borderLeftWidth = (w / 2) + 'px';
+      t.style.borderRightWidth = (w / 2) + 'px';
+      t.style.borderBottomWidth = (w * 1.3) + 'px';
+      t.style.left = Math.random() * 100 + '%';
+      t.style.bottom = (Math.random() * 8) + '%';
+      t.style.zIndex = -1;
+      scene.appendChild(t);
+    }
+
+    // Houses with smoke
+    for (let i = 0; i < 2; i++) {
+      const h = document.createElement('div');
+      h.className = 'house';
+      h.style.width = (40 + Math.random() * 20) + 'px';
+      h.style.height = (30 + Math.random() * 15) + 'px';
+      h.style.left = (i === 0 ? '12%' : '78%');
+      h.style.bottom = (4 + Math.random() * 4) + '%';
+      scene.appendChild(h);
+
+      const sm = document.createElement('div');
+      sm.className = 'smoke';
+      sm.style.left = (i === 0 ? '13%' : '79%');
+      sm.style.bottom = (10 + Math.random() * 4) + '%';
+      sm.style.animationDelay = (Math.random() * 2) + 's';
+      scene.appendChild(sm);
+    }
+  }
+
+  // ====== Snow ======
+  function makeSnow() {
+    const snow = document.getElementById('snow');
+    const count = window.innerWidth < 500 ? 40 : 80;
+    for (let i = 0; i < count; i++) {
+      const f = document.createElement('div');
+      f.className = 'flake';
+      f.textContent = ['❄','❅','❆','•'][Math.floor(Math.random()*4)];
+      f.style.left = Math.random() * 100 + '%';
+      f.style.fontSize = (Math.random() * 12 + 8) + 'px';
+      f.style.animationDuration = (Math.random() * 8 + 6) + 's';
+      f.style.animationDelay = (Math.random() * 8) + 's';
+      f.style.opacity = Math.random() * 0.7 + 0.3;
+      snow.appendChild(f);
+    }
+  }
+
+  // ====== Garland ======
+  function makeGarland() {
+    const g = document.getElementById('garland');
+    const colors = ['#ff6b9d','#ffd166','#5cff9d','#7c5cff','#5cc8ff','#ff9f5c'];
+    const n = window.innerWidth < 500 ? 14 : 24;
+    for (let i = 0; i < n; i++) {
+      const b = document.createElement('div');
+      b.className = 'bulb';
+      const c = colors[i % colors.length];
+      b.style.background = c;
+      b.style.color = c;
+      g.appendChild(b);
+    }
+  }
+
+  // ====== Confetti ======
+  function confetti() {
+    const colors = ['#ff6b9d','#ffd166','#5cff9d','#7c5cff','#5cc8ff','#ff9f5c'];
+    for (let i = 0; i < 60; i++) {
+      const c = document.createElement('div');
+      c.className = 'confetti';
+      c.style.left = Math.random() * 100 + 'vw';
+      c.style.top = '-20px';
+      c.style.background = colors[Math.floor(Math.random()*colors.length)];
+      c.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+      c.style.animationDelay = (Math.random() * 0.5) + 's';
+      c.style.animationDuration = (Math.random() * 1.5 + 1.5) + 's';
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 4000);
+    }
+  }
+
+  // Init
+  renderTree();
+  renderSequence();
+  makeScene();
+  makeSnow();
+  makeGarland();
+</script>
+</body>
+</html>
